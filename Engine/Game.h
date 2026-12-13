@@ -23,6 +23,7 @@
 #include "Board.h"
 #include "Snek.h"
 #include "FrameTimer.h"
+#include "GameSettings.h"
 #include <random>
 
 class Game
@@ -30,7 +31,6 @@ class Game
 public:
 	Game( class MainWindow& wnd );
 	Game( const Game& ) = delete;
-	~Game();
 	Game& operator=( const Game& ) = delete;
 	void Go();
 private:
@@ -46,18 +46,17 @@ private:
 	/*  User Variables              */
 	std::random_device rd;
 	std::mt19937 rng;
-	Board* brd = nullptr;
+	GameSettings settings = "config.txt";
+	Board brd;
 	Snek snek;
 	Location deltaLoc = { 1, 0 };
 	FrameTimer ft;
-	
 	
 	static constexpr float snekMovePeriodMin = 0.07f;
 	static constexpr float snekMovePeriodSpeedup = 0.15f;
 	float snekMovePeriod = 0.4f;
 	float snekMoveCounter = 0.0f;
-	static constexpr float snekSpeedupFactor = 0.9f;
-	
+	float snekSpeedupFactor;
 	bool isGameOver = false;
 	bool isGameStarted = false;
 	/********************************/

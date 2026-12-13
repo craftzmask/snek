@@ -1,13 +1,13 @@
 #include "Board.h"
 #include "Snek.h"
 
-Board::Board(int width, int height, int dimension, int nPoisions, int nFoods, Graphics& gfx)
+Board::Board(const GameSettings& settings, Graphics& gfx)
 	:
-	width(width),
-	height(height),
-	dimension(dimension),
-	nPoisions(nPoisions),
-	nFoods(nFoods),
+	width(settings.GetBoardWidth()),
+	height(settings.GetBoardHeight()),
+	dimension(settings.GetTileSize()),
+	nPoisions(settings.GetPoisonAmount()),
+	nFoods(settings.GetGoalAmount()),
 	gfx(gfx)
 {
 	contents = new ContentType[width * height]{};

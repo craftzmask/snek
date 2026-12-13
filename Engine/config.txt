@@ -5,10 +5,10 @@
 37 27
 
 [Speedup Factor]
-0.15f
+0.95f
 
 [Poison Amount]
-30
+230
 
 [Goal Amount]
 10	

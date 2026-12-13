@@ -1,6 +1,7 @@
 #pragma once
 #include "Graphics.h"
 #include "Location.h"
+#include "GameSettings.h"
 #include <random>
 
 class Board
@@ -15,7 +16,7 @@ public:
 	};
 public:
 	Board() = default;
-	Board(int width, int height, int dimension, int nPoisons, int nFoods, Graphics& gfx);
+	Board(const GameSettings& settings, Graphics& gfx);
 	~Board();
 	void DrawCell(const Location& loc, Color c) const;
 	void DrawCells() const;
