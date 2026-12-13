@@ -3,6 +3,7 @@
 #include "Location.h"
 #include "GameSettings.h"
 #include <random>
+#include <vector>
 
 class Board
 {
@@ -17,7 +18,6 @@ public:
 public:
 	Board() = default;
 	Board(const GameSettings& settings, Graphics& gfx);
-	~Board();
 	void DrawCell(const Location& loc, Color c) const;
 	void DrawCells() const;
 	void DrawBorders() const;
@@ -43,6 +43,6 @@ private:
 	int height;
 	int nPoisions;
 	int nFoods;
-	ContentType* contents = nullptr;
+	std::vector<ContentType> contents;
 	Graphics& gfx;
 };

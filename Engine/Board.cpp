@@ -8,15 +8,9 @@ Board::Board(const GameSettings& settings, Graphics& gfx)
 	dimension(settings.GetTileSize()),
 	nPoisions(settings.GetPoisonAmount()),
 	nFoods(settings.GetGoalAmount()),
+	contents(width * height, ContentType::Empty),
 	gfx(gfx)
 {
-	contents = new ContentType[width * height]{};
-}
-
-Board::~Board()
-{
-	delete[] contents;
-	contents = nullptr;
 }
 
 void Board::DrawCell(const Location& loc, Color c) const
