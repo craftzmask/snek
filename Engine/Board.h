@@ -13,8 +13,10 @@ public:
 		Obstacle,
 		Poison
 	};
-
-public:	Board(Graphics& gfx);
+public:
+	Board() = default;
+	Board(int width, int height, int dimension, int nPoisons, int nFoods, Graphics& gfx);
+	~Board();
 	void DrawCell(const Location& loc, Color c) const;
 	void DrawCells() const;
 	void DrawBorders() const;
@@ -28,20 +30,18 @@ public:	Board(Graphics& gfx);
 private:
 	static constexpr int x = 20;
 	static constexpr int y = 20;
-	static constexpr int dimension = 20;
-	static constexpr int width = 37;
-	static constexpr int height = 27;
 	static constexpr int borderThick = 10;
 	static constexpr int borderPadding = 2;
 	static constexpr int cellPadding = 1;
-	// Number of poisons should be on the board in term of percent
-	static constexpr float poisonCoveragePercent = 0.35;
-	static constexpr int nPoisions = int(poisonCoveragePercent * width * height);
-	static constexpr int nFoods = 10;
 	static constexpr Color borderColor = Colors::Blue;
 	static constexpr Color obstacleColor = Colors::Gray;
 	static constexpr Color poisonColor = Color(57, 0, 55);
 	static constexpr Color foodColor = Colors::Red;
-	ContentType contents[width * height] = { ContentType::Empty };
+	int dimension;
+	int width;
+	int height;
+	int nPoisions;
+	int nFoods;
+	ContentType* contents = nullptr;
 	Graphics& gfx;
 };

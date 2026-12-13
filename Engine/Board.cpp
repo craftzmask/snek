@@ -1,10 +1,22 @@
 #include "Board.h"
 #include "Snek.h"
 
-Board::Board(Graphics& gfx)
+Board::Board(int width, int height, int dimension, int nPoisions, int nFoods, Graphics& gfx)
 	:
+	width(width),
+	height(height),
+	dimension(dimension),
+	nPoisions(nPoisions),
+	nFoods(nFoods),
 	gfx(gfx)
 {
+	contents = new ContentType[width * height]{};
+}
+
+Board::~Board()
+{
+	delete[] contents;
+	contents = nullptr;
 }
 
 void Board::DrawCell(const Location& loc, Color c) const

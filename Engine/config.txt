@@ -1,0 +1,14 @@
+[Tile Size]
+20
+
+[Board Size]
+37 27
+
+[Speedup Factor]
+0.15f
+
+[Poison Amount]
+30
+
+[Goal Amount]
+10	

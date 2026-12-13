@@ -19,9 +19,6 @@
  *	along with The Chili DirectX Framework.  If not, see <http://www.gnu.org/licenses/>.  *
  ******************************************************************************************/
 #pragma once
-
-#include "Keyboard.h"
-#include "Mouse.h"
 #include "Graphics.h"
 #include "Board.h"
 #include "Snek.h"
@@ -33,6 +30,7 @@ class Game
 public:
 	Game( class MainWindow& wnd );
 	Game( const Game& ) = delete;
+	~Game();
 	Game& operator=( const Game& ) = delete;
 	void Go();
 private:
@@ -48,11 +46,11 @@ private:
 	/*  User Variables              */
 	std::random_device rd;
 	std::mt19937 rng;
-	Board brd;
+	Board* brd = nullptr;
 	Snek snek;
 	Location deltaLoc = { 1, 0 };
-
 	FrameTimer ft;
+	
 	
 	static constexpr float snekMovePeriodMin = 0.07f;
 	static constexpr float snekMovePeriodSpeedup = 0.15f;

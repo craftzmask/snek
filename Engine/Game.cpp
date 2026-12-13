@@ -21,19 +21,86 @@
 #include "MainWindow.h"
 #include "Game.h"
 #include <random>
-#include <cmath>
 #include <algorithm>
 #include "SpriteCodex.h"
+#include <fstream>
+#include <sstream>
+#include <string>
 
 Game::Game( MainWindow& wnd )
 	:
 	wnd( wnd ),
 	gfx( wnd ),
 	rng(rd()),
-	brd(gfx),
 	snek({ 5, 5 })
 {
-	brd.Init(rng, snek);
+	/*
+	* Config format:
+		[Tile Size]
+		<value>
+
+		[Board Size]
+		<width> <height> 
+
+		[Speedup Rate]
+		<value>
+
+		[Poison Amount]
+		<value>
+
+		[Goal Amount]
+		<value>
+	*/
+	std::ifstream config("config.txt");
+
+	int tileSize = 0;
+	int boardWidth = 0;
+	int boardHeight = 0;
+	float speedupRate = 0.0f;
+	int poisonAmount = 0;
+	int goalAmount = 0;
+
+	std::string line;
+	std::string value;
+	while (config.good())
+	{
+		std::getline(config, line);
+		if (line == "[Tile Size]")
+		{
+			std::getline(config, value);
+			tileSize = std::stoi(value);
+		}
+		else if (line == "[Board Size]")
+		{
+			std::getline(config, value);
+			std::istringstream ss(value);
+			ss >> boardWidth >> boardHeight;
+		}
+		else if (line == "[Speedup Factor]")
+		{
+			std::getline(config, value);
+			speedupRate = std::stof(value);
+		}
+		else if (line == "[Poison Amount]")
+		{
+			std::getline(config, value);
+			poisonAmount = std::stoi(value);
+		}
+		else if (line == "[Goal Amount]")
+		{
+			std::getline(config, value);
+			goalAmount = std::stoi(value);
+		}
+	}
+
+	brd = new Board(boardWidth, boardHeight, tileSize, poisonAmount, goalAmount, gfx);
+	brd->Init(rng, snek);
+}
+
+Game::~Game()
+{
+	delete brd;
+	brd = nullptr;
 }
 
 void Game::Go()
@@ -81,8 +148,8 @@ void Game::UpdateModel()
 				snekMoveCounter -= snekModifiedMovePeriod;
 
 				const Location nextHead = snek.GetNextHeadLocation(deltaLoc);
-				const Board::ContentType content = brd.GetContent(nextHead);
-				if (!brd.IsInside(nextHead) || snek.IsInTileExceptTail(nextHead) || content == Board::ContentType::Obstacle)
+				const Board::ContentType content = brd->GetContent(nextHead);
+				if (!brd->IsInside(nextHead) || snek.IsInTileExceptTail(nextHead) || content == Board::ContentType::Obstacle)
 				{
 					isGameOver = true;
 				}
@@ -97,12 +164,12 @@ void Game::UpdateModel()
 					if (content == Board::ContentType::Food)
 					{
 						snek.GrowUp();
-						brd.SpawnContent(rng, snek, Board::ContentType::Food);
-						brd.SpawnContent(rng, snek, Board::ContentType::Obstacle);
+						brd->SpawnContent(rng, snek, Board::ContentType::Food);
+						brd->SpawnContent(rng, snek, Board::ContentType::Obstacle);
 					}
 
 					snek.MoveBy(deltaLoc);
-					brd.ConsumeContent(nextHead);
+					brd->ConsumeContent(nextHead);
 				}
 			}
 		}
@@ -118,9 +185,9 @@ void Game::ComposeFrame()
 {
 	if (isGameStarted)
 	{
-		brd.DrawBorders();
-		brd.DrawCells();
-		snek.Draw(brd);;
+		brd->DrawBorders();
+		brd->DrawCells();
+		snek.Draw(*brd);;
 
 		if (isGameOver)
 		{
