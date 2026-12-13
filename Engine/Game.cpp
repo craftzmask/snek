@@ -81,28 +81,35 @@ void Game::UpdateModel()
 				snekMoveCounter -= snekModifiedMovePeriod;
 
 				const Location nextHead = snek.GetNextHeadLocation(deltaLoc);
-				const Board::ContentType content = brd.GetContent(nextHead);
-				if (!brd.IsInside(nextHead) || snek.IsInTileExceptTail(nextHead) || content == Board::ContentType::Obstacle)
+				if (brd.IsInside(nextHead))
+				{
+					const Board::ContentType content = brd.GetContent(nextHead);
+					if (snek.IsInTileExceptTail(nextHead) || content == Board::ContentType::Obstacle)
+					{
+						isGameOver = true;
+					}
+
+					if (!isGameOver)
+					{
+						if (content == Board::ContentType::Poison)
+						{
+							snekMovePeriod = std::max(snekMovePeriod * snekSpeedupFactor, snekMovePeriodMin);
+						}
+
+						if (content == Board::ContentType::Food)
+						{
+							snek.GrowUp();
+							brd.SpawnContent(rng, snek, Board::ContentType::Food);
+							brd.SpawnContent(rng, snek, Board::ContentType::Obstacle);
+						}
+
+						snek.MoveBy(deltaLoc);
+						brd.ConsumeContent(nextHead);
+					}
+				}
+				else
 				{
 					isGameOver = true;
-				}
-
-				if (!isGameOver)
-				{
-					if (content == Board::ContentType::Poison)
-					{
-						snekMovePeriod = std::max(snekMovePeriod * snekSpeedupFactor, snekMovePeriodMin);
-					}
-
-					if (content == Board::ContentType::Food)
-					{
-						snek.GrowUp();
-						brd.SpawnContent(rng, snek, Board::ContentType::Food);
-						brd.SpawnContent(rng, snek, Board::ContentType::Obstacle);
-					}
-
-					snek.MoveBy(deltaLoc);
-					brd.ConsumeContent(nextHead);
 				}
 			}
 		}
