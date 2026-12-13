@@ -2,32 +2,20 @@
 
 Snek::Snek(const Location& loc)
 {
-	segments[0].InitHead(loc);
-
-	constexpr int nBodyColors = 4;
-	constexpr Color bodyColors[] = {
-		{10, 100, 32},
-		{10, 130, 48},
-		{18, 160, 48},
-		{10, 130, 48},
-	};
-
-	for (int i = 1; i < nSegnmentMax; i++) {
-		segments[i].InitBody(bodyColors[i % nBodyColors]);
-	}
+	segments.emplace_back(loc);
 }
 
 void Snek::Draw(Board& brd) const
 {
-	for (int i = 0; i < nSegments; i++)
+	for (const auto& segment : segments)
 	{
-		segments[i].Draw(brd);
+		segment.Draw(brd);
 	}
 }
 
 void Snek::MoveBy(const Location& deltaLoc)
 {
-	for (int i = nSegments - 1; i > 0; --i)
+	for (int i = segments.size() - 1; i > 0; --i)
 	{
 		segments[i].Follow(segments[i - 1]);
 	}
@@ -37,9 +25,9 @@ void Snek::MoveBy(const Location& deltaLoc)
 
 void Snek::GrowUp()
 {
-	if (nSegments < nSegnmentMax)
+	if (segments.size() < nSegnmentMax)
 	{
-		++nSegments;
+		segments.emplace_back(bodyColors[segments.size() % nBodyColors]);
 	}
 }
 
@@ -52,8 +40,9 @@ Location Snek::GetNextHeadLocation(const Location& deltaLoc) const
 
 bool Snek::IsInTile(const Location& loc) const
 {
-	for (int i = 0; i < nSegments; ++i) {
-		const Location segmentLoc = segments[i].GetLocation();
+	for (const auto& segment : segments)
+	{
+		const Location segmentLoc = segment.GetLocation();
 		if (segmentLoc.x == loc.x && segmentLoc.y == loc.y) {
 			return true;
 		}
@@ -66,7 +55,7 @@ bool Snek::IsInTile(const Location& loc) const
 // causing the wrong detection
 bool Snek::IsInTileExceptTail(const Location& loc) const
 {
-	for (int i = 0; i < nSegments - 1; ++i) {
+	for (int i = 0; i < segments.size() - 1; ++i) {
 		const Location segmentLoc = segments[i].GetLocation();
 		if (segmentLoc.x == loc.x && segmentLoc.y == loc.y) {
 			return true;
@@ -75,16 +64,16 @@ bool Snek::IsInTileExceptTail(const Location& loc) const
 	return false;
 }
 
-void Snek::Segment::InitHead(const Location& loc)
-{
-	this->loc = loc;
-	c = Snek::headColor;
-}
+Snek::Segment::Segment(const Location& loc)
+	:
+	loc(loc),
+	c(Snek::headColor)
+{}
 
-void Snek::Segment::InitBody(Color bodyColor)
-{
-	c = bodyColor;
-}
+Snek::Segment::Segment(const Color& bodyColor)
+	:
+	c(bodyColor)
+{}
 
 void Snek::Segment::MoveBy(const Location& loc)
 {

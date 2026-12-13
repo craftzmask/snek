@@ -2,6 +2,7 @@
 
 #include "Location.h"
 #include "Board.h"
+#include <vector>
 
 class Snek
 {
@@ -9,8 +10,8 @@ private:
 	class Segment
 	{
 	public:
-		void InitHead(const Location& loc);
-		void InitBody(Color bodyColor);
+		Segment(const Location& loc);
+		Segment(const Color& bodyColor);
 		void MoveBy(const Location& loc);
 		void Follow(const Segment& next);
 		void Draw(Board& brd) const;
@@ -32,6 +33,12 @@ public:
 private:
 	static constexpr Color headColor = Colors::Yellow;
 	static constexpr int nSegnmentMax = 100;
-	int nSegments = 1;
-	Segment segments[nSegnmentMax];
+	std::vector<Segment> segments;
+	static constexpr int nBodyColors = 4;
+	static constexpr Color bodyColors[] = {
+		{ 10, 100, 32 },
+		{ 10, 130, 48 },
+		{ 18, 160, 48 },
+		{ 10, 130, 48 },
+	};
 };
